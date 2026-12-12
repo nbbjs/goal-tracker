@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>目标打卡</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 顶部：目标切换 + 新建 / 编辑 / 删除 -->
+    <div class="topbar">
+      <div class="title-block">
+        <select id="goal-select" class="select select-full" aria-label="切换目标"></select>
+        <p id="goal-meta" class="meta"></p>
+      </div>
+      <div class="top-actions">
+        <button id="btn-new" type="button" class="btn primary">新建目标</button>
+        <button id="btn-edit" type="button" class="btn">编辑</button>
+        <button id="btn-del" type="button" class="btn danger">删除</button>
+      </div>
+    </div>
+
+    <!-- 时间面板：正计时 / 目标倒计时 / 今日剩余 -->
+    <div class="stats">
+      <div class="card">
+        <div class="card-label">已坚持（正计时）</div>
+        <div class="card-value" id="elapsed">--</div>
+        <div class="card-sub" id="elapsed-sub"></div>
+      </div>
+      <div class="card">
+        <div class="card-label">距目标结束（倒计时）</div>
+        <div class="card-value" id="remain">--</div>
+        <div class="card-sub" id="remain-sub"></div>
+      </div>
+      <div class="card">
+        <div class="card-label">今日剩余</div>
+        <div class="card-value" id="today-remain">--</div>
+        <div class="card-sub" id="today-sub">到当日 23:59:59</div>
+      </div>
+    </div>
+
+    <!-- 统计指标：累计 / 连续 / 最长 / 完成率 / 本月 -->
+    <div class="mini-stats">
+      <div class="mini-card">
+        <div class="mini-num" id="streak">0</div>
+        <div class="mini-label">累计打卡（天）</div>
+      </div>
+      <div class="mini-card">
+        <div class="mini-num" id="streak-sub">0</div>
+        <div class="mini-label">连续（天）</div>
+      </div>
+      <div class="mini-card">
+        <div class="mini-num" id="longest">0</div>
+        <div class="mini-label">最长连续（天）</div>
+      </div>
+      <div class="mini-card">
+        <div class="mini-num" id="rate">0%</div>
+        <div class="mini-label">周期完成率</div>
+      </div>
+      <div class="mini-card">
+        <div class="mini-num" id="month-count">0</div>
+        <div class="mini-label">本月打卡</div>
+      </div>
+    </div>
+
+    <!-- 进度条：周期进行 / 打卡完成 -->
+    <div class="progress-wrap">
+      <div class="progress-line">
+        <span>周期进度</span><span id="progress-text">0%</span>
+      </div>
+      <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+    </div>
+
+    <!-- 打卡区：操作 + 月历 / 列表视图 -->
+    <div class="checkin">
+      <div class="checkin-row">
+        <div class="checkin-actions">
+          <button id="btn-view" type="button" class="btn">列表视图</button>
+          <button id="btn-checkin" type="button" class="checkin-btn">今日打卡</button>
+        </div>
+        <div class="checkin-actions">
+          <button id="btn-export" type="button" class="btn">导出备份</button>
+          <button id="btn-import" type="button" class="btn">导入备份</button>
+        </div>
+      </div>
+      <p id="checkin-status" class="meta"></p>
+
+      <!-- 月历视图 -->
+      <div id="calendar" class="calendar">
+        <div class="cal-head">
+          <button id="cal-prev" type="button" class="cal-nav" aria-label="上一月">‹</button>
+          <div id="cal-title" class="cal-title">月历</div>
+          <button id="cal-next" type="button" class="cal-nav" aria-label="下一月">›</button>
+        </div>
+        <div id="cal-week" class="cal-week"></div>
+        <div id="cal-grid" class="cal-grid"></div>
+      </div>
+
+      <!-- 列表视图 -->
+      <ul id="history" class="history hidden"></ul>
+    </div>
+
+    <!-- 新建 / 编辑目标浮层：div 遮罩 + 卡片，不使用 dialog / form，规避宿主标签清洗与沙箱限制 -->
+    <div id="overlay" class="overlay hidden">
+      <div class="modal">
+        <h2 class="editor-title" id="editor-title">设置目标</h2>
+
+        <label class="field" for="f-name">
+          <span>目标名称</span>
+          <input id="f-name" type="text" placeholder="例如：30 天早起打卡">
+        </label>
+
+        <label class="field" for="f-start">
+          <span>开始时间</span>
+          <input id="f-start" type="datetime-local">
+        </label>
+
+        <label class="field" for="f-days">
+          <span>持续天数</span>
+          <input id="f-days" type="number" min="1" max="3650" placeholder="例如：30">
+        </label>
+
+        <div class="field">
+          <span>快捷预设周期</span>
+          <div id="presets" class="presets">
+            <button type="button" class="preset" data-days="7">7 天</button>
+            <button type="button" class="preset" data-days="30">30 天</button>
+            <button type="button" class="preset" data-days="90">90 天</button>
+            <button type="button" class="preset" data-days="180">半年</button>
+            <button type="button" class="preset" data-days="365">一年</button>
+          </div>
+        </div>
+
+        <label class="field" for="f-target">
+          <span>目标时间（结束）</span>
+          <input id="f-target" type="datetime-local">
+        </label>
+
+        <div class="field">
+          <span>主题色</span>
+          <div id="theme-colors" class="theme-colors">
+            <button type="button" class="swatch" data-color="teal" aria-label="青绿"></button>
+            <button type="button" class="swatch" data-color="blue" aria-label="蓝色"></button>
+            <button type="button" class="swatch" data-color="violet" aria-label="紫色"></button>
+            <button type="button" class="swatch" data-color="orange" aria-label="橙色"></button>
+            <button type="button" class="swatch" data-color="rose" aria-label="红色"></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span>日历与补卡</span>
+          <div class="options">
+            <label class="option" for="f-weekstart">
+              <span>一周开头</span>
+              <select id="f-weekstart" class="select">
+                <option value="mon">周一</option>
+                <option value="sun">周日</option>
+              </select>
+            </label>
+            <label class="option" for="f-backfill">
+              <span>允许补卡</span>
+              <input id="f-backfill" type="checkbox">
+            </label>
+            <label class="option" for="f-confirm">
+              <span>补卡前确认</span>
+              <input id="f-confirm" type="checkbox">
+            </label>
+          </div>
+        </div>
+
+        <p id="f-duration" class="meta"></p>
+
+        <div class="editor-actions">
+          <button id="btn-cancel" type="button" class="btn">取消</button>
+          <button id="btn-save" type="button" class="btn primary">保存目标</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 打卡 / 补卡 / 详情浮层（备注录入 + 取消打卡） -->
+    <div id="confirm-overlay" class="overlay hidden">
+      <div class="modal confirm-modal">
+        <h2 class="editor-title" id="confirm-title">打卡</h2>
+        <p id="confirm-date" class="meta"></p>
+        <label class="field" for="f-note">
+          <span>备注（可选）</span>
+          <input id="f-note" type="text" placeholder="记录今天完成了什么 / 补卡原因">
+        </label>
+        <div class="editor-actions">
+          <button id="confirm-no" type="button" class="btn">取消</button>
+          <button id="confirm-yes" type="button" class="btn primary">确认</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 删除目标二次确认浮层 -->
+    <div id="del-overlay" class="overlay hidden">
+      <div class="modal confirm-modal">
+        <h2 class="editor-title">删除目标</h2>
+        <p id="del-text" class="meta">确认删除该目标及其全部打卡记录？此操作不可恢复。</p>
+        <div class="editor-actions">
+          <button id="del-no" type="button" class="btn">取消</button>
+          <button id="del-yes" type="button" class="btn danger">删除</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 备份浮层：导出展示 / 复制 JSON，导入粘贴 JSON（沙箱 iframe 无 allow-downloads，无法直接落盘文件） -->
+    <div id="backup-overlay" class="overlay hidden">
+      <div class="modal confirm-modal">
+        <h2 class="editor-title" id="backup-title">备份</h2>
+        <textarea id="backup-text" class="backup-text" rows="10" placeholder="在此粘贴备份 JSON 后导入"></textarea>
+        <p id="backup-status" class="meta"></p>
+        <div class="editor-actions">
+          <button id="backup-close" type="button" class="btn">关闭</button>
+          <button id="backup-copy" type="button" class="btn">复制备份</button>
+          <button id="backup-yes" type="button" class="btn primary">导入</button>
+        </div>
+      </div>
+    </div>
+
+    <p id="status" class="status" role="status"></p>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

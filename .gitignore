@@ -1,0 +1,10 @@
+# 依赖与临时产物
+node_modules/
+package-lock.json
+
+# 签名私钥（绝不入库）
+.secrets/
+
+# 日志与调试截图
+*.log
+preview-*.png

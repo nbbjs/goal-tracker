@@ -1,0 +1,43 @@
+{
+  "id": "nbbjs.goal-tracker",
+  "name": "目标打卡",
+  "description": "目标追踪与每日打卡：设置开始时间、目标时间与持续周期，支持正计时、目标倒计时、今日剩余倒计时、连续打卡天数与打卡记录。",
+  "version": "2.0.3",
+  "apiVersion": 3,
+  "publisher": "nbbjs",
+  "engines": {
+    "nowen": ">=1.5.3 <2.0.0"
+  },
+  "runtime": "declarative",
+  "categories": [
+    "productivity"
+  ],
+  "repository": "https://github.com/cropflre/nowen-note",
+  "license": "MIT",
+  "permissions": [
+    "plugin-storage:read",
+    "plugin-storage:write"
+  ],
+  "contributes": {
+    "uiAssets": {
+      "ui/index.html": "sha256:13d7e5a4133112b54d2675082b81dd067f045bcaa42b42ab46cabc53a65c5d0c",
+      "ui/app.js": "sha256:3660b8e7631ed6dffcab1c85e45cdef66be49b7ca7304d24f8cc930a19b953ee",
+      "ui/style.css": "sha256:5b1c40a54bfef5777d21e45b8c46d5fa7e46c030fd03a14301cd3972d2bba7fa"
+    },
+    "appPages": [
+      {
+        "platforms": [
+          "web",
+          "desktop"
+        ],
+        "requiredPermissions": [
+          "plugin-storage:read",
+          "plugin-storage:write"
+        ],
+        "entry": "ui/index.html",
+        "title": "目标",
+        "id": "goal"
+      }
+    ]
+  }
+}
